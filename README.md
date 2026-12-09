@@ -1,2 +1,2 @@
 # Git_in_Java
-Version control cli project buld in java 
+Version control cli project built in java 
