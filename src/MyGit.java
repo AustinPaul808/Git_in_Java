@@ -5,6 +5,7 @@ import java.util.List;
 public class MyGit {
     public static void main(String[]args) throws InterruptedException {
         Scanner sc = new Scanner(System.in);
+        commands commands = new commands();
         List<String> command_list = List.of("init", "add", "commit", "status", 
         "log", "checkout", "branch", "merge", "rebase", "reset", 
         "diff", "tag", "fetch", "pull", "push");
@@ -15,6 +16,7 @@ public class MyGit {
             String user_command = sc.nextLine();
             switch(user_command){
                 case "init":
+                    commands.init("/home/austin2007/Documents/Git_in_Java");
                     break;
                 case "add":
                     break;
@@ -61,6 +63,7 @@ public class MyGit {
 
 
         }
+        sc.close();
 
 
     }
