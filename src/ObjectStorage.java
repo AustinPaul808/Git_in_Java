@@ -4,6 +4,9 @@ import java.io.ByteArrayOutputStream;
 import java.util.zip.Inflater;
 import java.util.Arrays;
 import java.util.zip.DataFormatException;
+import java.nio.file.Path;
+import java.nio.file.Files;
+import java.io.IOException;
 public class ObjectStorage {
     public static byte[] buildObject(String type, byte[] content) {
         String header = type + " " + content.length + "\0";
@@ -50,7 +53,29 @@ public class ObjectStorage {
             inflater.end();
         }
     }
-    public static void main(String[] args) {
+    public static void storeObject(Path path, String hash, byte[] object) throws IOException {
+        Path objectPath = path.resolve(".mygit/objects").resolve(hash.substring(0,2));
+        if (!Files.exists(objectPath)) {
+            Files.createDirectories(objectPath);
+        }
+        Path objectFilePath = objectPath.resolve(hash.substring(2));
+        if (!Files.exists(objectFilePath)) {
+            Files.write(objectFilePath, object);
+            
+        }
+        
+
+    }
+    public static byte[] readObject(Path path, String hash)throws IOException {
+        Path objectPath = path.resolve(".mygit/objects").resolve(hash.substring(0,2)).resolve(hash.substring(2));
+        if (!Files.exists(objectPath)) {
+            throw new IOException("Object not found: " + hash);
+        }
+        byte[] compressedObject = Files.readAllBytes(objectPath);
+
+        return decompressObject(compressedObject);
+    }
+    public static void main(String[] args) throws IOException {
         String content = "Hello World";
         byte[] object = ObjectStorage.buildObject(
         "blob",
@@ -59,9 +84,7 @@ public class ObjectStorage {
     String hash = HashUtils.SHA1(object);
     System.out.println("Object hash: " + hash);
     byte[] compressed = compressObject(object);
-    byte[] decompressed = decompressObject(compressed);
-
-    System.out.println(Arrays.equals(object, decompressed));
+    ObjectStorage.storeObject(Path.of("/home/austin2007/Documents/Git_in_Java"), hash, compressed);
     }
 
 }
